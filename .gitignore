@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.python-version
+
+# Model checkpoints and large data
+*.pt
+*.pth
+*.ckpt
+*.fna
+*.fasta
+*.fa
+*.gtf
+*.gff
+*.gff3
+*.bed
+
+# Outputs
+*.tsv
+*.png
+*.log
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
