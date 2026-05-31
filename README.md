@@ -32,19 +32,32 @@ Skip training; point either scorer at a HuggingFace repo with `--hf_repo` and
 it will download and cache the checkpoint on first use:
 
 ```bash
-# v3s (species-aware) — replace <USER> with the actual HF account
+# v3s (species-aware) — best mode (sites pooling)
 python3 scripts/score_splice_sites_tsv_v3s.py \
     --in_tsv  test_sites.tsv \
-    --hf_repo <USER>/v3s-sites-100bp \
+    --hf_repo cadwani/v3s-sites-100bp \
     --out_tsv scores.tsv \
     --species Hsap
 
-# v3s_nospf (no species)
+# v3s_nospf (no species) — 400 bp centered windows
 python3 scripts/score_splice_sites_tsv_v3s_nospf.py \
     --in_tsv  test_sites.tsv \
-    --hf_repo <USER>/v3s-nospf-sites-100bp \
+    --hf_repo cadwani/v3s-nospf-sites-400bp \
     --out_tsv scores.tsv
 ```
+
+#### All pretrained checkpoints
+
+| HuggingFace repo | Variant | Pooling | Window | Notes |
+|---|---|---|---|---|
+| `cadwani/v3s-sites-100bp` | species-aware | `sites` | 100 bp | Strongest v3s pooling; recommended default for the species-aware scorer |
+| `cadwani/v3s-cls-100bp` | species-aware | `CLS` | 100 bp | Ablation / comparison |
+| `cadwani/v3s-meanpool-100bp` | species-aware | `meanpool` | 100 bp | Ablation / comparison |
+| `cadwani/v3s-nospf-sites-100bp` | no species | `sites` | 100 bp | Hsap-trained; 100 bp asymmetric window |
+| `cadwani/v3s-nospf-sites-400bp` | no species | `sites` | 400 bp | Hsap-trained; 400 bp centered window — recommended default for the nospf scorer |
+
+The logit-extraction mode is saved in each checkpoint, so the scorer applies
+the right pooling automatically — no flag needed.
 
 Both scorers accept either `--ckpt <local_path>` (existing behavior) or
 `--hf_repo <user>/<repo>` (new). If you only pass `--hf_repo`, the file
@@ -56,7 +69,7 @@ re-fetch.
 If you'd rather download manually first (e.g. to inspect the file):
 
 ```bash
-huggingface-cli download <USER>/v3s-sites-100bp best.pt --local-dir checkpoints/v3s
+huggingface-cli download cadwani/v3s-sites-100bp best.pt --local-dir checkpoints/v3s
 python3 scripts/score_splice_sites_tsv_v3s.py --ckpt checkpoints/v3s/best.pt ...
 ```
 
@@ -119,6 +132,12 @@ Main dependencies: PyTorch, NumPy, BioPython, tqdm, setproctitle, scikit-learn
 
 ### 1. Extract splice-site windows
 
+> **Match the window args to your checkpoint.** All 100 bp pretrained
+> checkpoints use the asymmetric `3 bp exon + GT/AG + 95 bp intron` layout
+> (args shown below). The 400 bp nospf checkpoint uses a *centered* layout
+> (`199 bp + GT/AG + 199 bp`): pass `--donor_len 400 --donor_left 199
+> --acceptor_len 400 --acceptor_right 199` instead.
+
 From a GTF (e.g. RefSeq):
 
 ```bash
@@ -149,7 +168,7 @@ transcript_id  gene_id  site_type  intron_index  chrom  strand  boundary_pos  se
 
 `--donor_len` / `--acceptor_len` set the window length. `--donor_left` /
 `--acceptor_right` set how many exonic-context bases on the upstream (donor)
-/ downstream (acceptor) side. The example above gives donor =
+/ downstream (acceptor) side. The 100 bp example above gives donor =
 `3 bp exon + GT + 95 bp intron`, acceptor = `95 bp intron + AG + 3 bp exon`.
 
 The same TSV is used for both training (concatenate positives + negatives,
