@@ -125,7 +125,7 @@ is fast on CPU for small inputs.
 pip install -r requirements.txt
 ```
 
-Main dependencies: PyTorch, NumPy, BioPython, tqdm, setproctitle, scikit-learn
+Main dependencies: PyTorch, NumPy, BioPython, scikit-learn
 (metrics during training).
 
 ## Usage

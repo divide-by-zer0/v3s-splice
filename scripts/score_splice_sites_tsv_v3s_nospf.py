@@ -35,7 +35,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader
-from tqdm import tqdm
 
 
 def resolve_checkpoint(ckpt: Optional[str], hf_repo: Optional[str],
@@ -318,7 +317,7 @@ def predict_probs(
         num_workers=num_workers, pin_memory=pin, collate_fn=collate_fn, drop_last=False,
     )
     probs = []
-    for batch in tqdm(dl, desc="Scoring", unit="batch", leave=True):
+    for batch in dl:
         input_ids = batch.input_ids.to(device)
         attn_mask = batch.attn_mask.to(device)
         logits = model(input_ids, attn_mask, task=task, logits_mode=logits_mode)

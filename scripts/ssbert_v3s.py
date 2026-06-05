@@ -51,8 +51,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader
-from setproctitle import setproctitle
-from tqdm import tqdm
 
 try:
     from sklearn.metrics import roc_auc_score, average_precision_score
@@ -535,7 +533,6 @@ def dedup_examples(
 
 
 def main():
-    setproctitle("ssbert_v3s - cadwani")
     ap = argparse.ArgumentParser(
         description="SS-BERT v3s: v3-dedup with configurable logit-extraction mode (--logits)"
     )
@@ -784,8 +781,7 @@ def main():
 
         amp_ctx = torch.autocast(device_type="cuda", dtype=torch.bfloat16) if use_amp else contextlib.nullcontext()
 
-        pbar = tqdm(train_loader, desc=f"Epoch {epoch}/{args.epochs}", leave=False, unit="batch")
-        for batch in pbar:
+        for batch in train_loader:
             # Split batch by task
             donor_idxs = [i for i, t in enumerate(batch.tasks) if t == "donor"]
             acc_idxs = [i for i, t in enumerate(batch.tasks) if t == "acceptor"]
